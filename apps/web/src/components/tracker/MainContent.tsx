@@ -239,13 +239,13 @@ function BoardContent({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {STATUS_ORDER.filter((s) => s !== "canceled").map((status) => {
         const col = tasks.filter((t) => t.status === status);
         return (
           <div
             key={status}
-            className="rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface-card)]/40 p-3 min-h-[200px]"
+            className="w-[272px] shrink-0 rounded-lg border border-[var(--color-hairline)] bg-[var(--color-surface-card)]/40 p-3"
           >
             <div className="mb-3 flex items-center justify-between px-1">
               <div className="flex items-center gap-2">

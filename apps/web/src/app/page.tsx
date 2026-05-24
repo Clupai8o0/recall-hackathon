@@ -37,11 +37,13 @@ function MiniInbox() {
       {INBOX_TASKS.map((t, i) => (
         <div
           key={i}
-          className="flex items-center gap-2 rounded-md border border-[var(--color-hairline-strong)] bg-[var(--color-canvas)] px-3 py-2"
+          className="flex items-center gap-2 overflow-hidden rounded-md border border-[var(--color-hairline-strong)] bg-[var(--color-canvas)] pl-0 pr-2 py-2"
         >
-          <span className="flex-1 truncate text-[12px] text-[var(--color-body)]">{t}</span>
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] text-[var(--color-accent-green)]">✓</span>
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-[10px] text-[var(--color-mute)]">✕</span>
+          {/* proposed accent stripe */}
+          <span className="h-full w-0.5 shrink-0 self-stretch bg-[var(--color-accent-orange)] opacity-70 rounded-r" />
+          <span className="flex-1 truncate pl-1.5 text-[12px] text-[var(--color-body)]">{t}</span>
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[rgba(17,255,153,0.2)] text-[10px] text-[var(--color-accent-green)]">✓</span>
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--color-hairline)] text-[10px] text-[var(--color-mute)]">✕</span>
         </div>
       ))}
     </div>
@@ -80,25 +82,39 @@ function MiniBoard() {
 /* ── Mini app component — OCR scan ───────────────────────────────────── */
 function MiniOCR() {
   return (
-    <div className="pointer-events-none select-none">
-      <div className="relative rounded-md border border-[var(--color-hairline-strong)] bg-[var(--color-surface-deep)] overflow-hidden" style={{ height: 80 }}>
-        {/* fake screen content lines */}
-        {[28, 42, 56, 70].map((top) => (
+    <div className="pointer-events-none select-none flex flex-col gap-2.5">
+      {/* fake screen frame */}
+      <div className="relative rounded-md border border-[var(--color-hairline-strong)] bg-[var(--color-surface-deep)] overflow-hidden" style={{ height: 110 }}>
+        <div className="absolute top-2 left-2 flex items-center gap-1 opacity-50">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-red)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-yellow)]" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-green)]" />
+        </div>
+        {/* screen content lines */}
+        {[28, 42, 56, 70, 84, 98].map((top) => (
           <div
             key={top}
-            className="absolute left-3 right-6 h-[7px] rounded-sm bg-[rgba(255,255,255,0.07)]"
-            style={{ top }}
+            className="absolute left-3 h-[6px] rounded-sm bg-[rgba(255,255,255,0.07)]"
+            style={{ top, right: top % 28 === 0 ? 32 : 16 }}
           />
         ))}
-        {/* scanning line */}
+        {/* animated scan line */}
         <div
-          className="absolute inset-x-0 h-px bg-[var(--color-accent-green)] shadow-[0_0_8px_var(--color-accent-green-glow)]"
-          style={{ top: "50%", opacity: 0.9 }}
+          className="absolute inset-x-0 h-px bg-[var(--color-accent-green)]"
+          style={{ top: "55%", boxShadow: "0 0 12px 2px rgba(17,255,153,0.4)" }}
         />
       </div>
-      <div className="mt-2 flex flex-col gap-1">
-        {["→ swift run RecallDaemon", "→ VNRecognizeText: 98% conf", "→ extracted 3 tasks"].map((line) => (
-          <div key={line} className="font-mono text-[11px] text-[var(--color-accent-green)]">{line}</div>
+      {/* extracted output */}
+      <div className="rounded-md border border-[var(--color-hairline)] bg-[var(--color-surface-elevated)] px-3 py-2.5 flex flex-col gap-1.5">
+        {[
+          { label: "conf", value: "98.4%", color: "var(--color-accent-green)" },
+          { label: "words", value: "312 extracted", color: "var(--color-charcoal)" },
+          { label: "tasks", value: "3 proposed", color: "var(--color-accent-orange)" },
+        ].map(({ label, value, color }) => (
+          <div key={label} className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-mute)]">{label}</span>
+            <span className="font-mono text-[11px]" style={{ color }}>{value}</span>
+          </div>
         ))}
       </div>
     </div>
@@ -136,21 +152,29 @@ const CHAT_THREAD = [
 
 function MiniChat() {
   return (
-    <div className="flex flex-col gap-2 pointer-events-none select-none">
-      {CHAT_THREAD.map((msg, i) => (
-        <div key={i} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
-          <div
-            className={cn(
-              "max-w-[85%] rounded-xl px-3 py-2 text-[11px] leading-relaxed",
-              msg.role === "user"
-                ? "bg-[var(--color-ink)] text-[var(--color-canvas)] rounded-br-sm"
-                : "bg-[var(--color-surface-elevated)] border border-[var(--color-hairline-strong)] text-[var(--color-body)] rounded-bl-sm"
-            )}
-          >
-            {msg.text}
+    <div className="pointer-events-none select-none overflow-hidden rounded-lg border border-[var(--color-hairline-strong)] bg-[var(--color-surface-deep)] flex flex-col">
+      {/* chrome header */}
+      <div className="flex items-center gap-2 border-b border-[var(--color-hairline)] px-3 py-2">
+        <span className="status-dot" style={{ width: 6, height: 6 }} />
+        <span className="font-mono text-[10px] text-[var(--color-charcoal)]">gemini · recall-vault</span>
+      </div>
+      {/* messages */}
+      <div className="flex flex-col gap-2 p-3">
+        {CHAT_THREAD.map((msg, i) => (
+          <div key={i} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
+            <div
+              className={cn(
+                "max-w-[88%] rounded-xl px-3 py-1.5 text-[11px] leading-relaxed",
+                msg.role === "user"
+                  ? "bg-[var(--color-ink)] text-[var(--color-canvas)] rounded-br-sm"
+                  : "bg-[var(--color-surface-elevated)] border border-[var(--color-hairline-strong)] text-[var(--color-body)] rounded-bl-sm"
+              )}
+            >
+              {msg.text}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
+      </div>
     </div>
   );
 }
@@ -158,32 +182,67 @@ function MiniChat() {
 /* ── Mini app component — Capture pipeline (big card) ───────────────── */
 function MiniCapture() {
   const steps = [
-    { label: "capture", color: "var(--color-charcoal)", desc: "display frames sampled" },
-    { label: "dedup", color: "var(--color-mute)", desc: "pHash — 92% dropped" },
-    { label: "ocr", color: "var(--color-accent-green)", desc: "Apple Vision in-memory" },
-    { label: "extract", color: "var(--color-accent-orange)", desc: "Gemini → JSON tasks" },
-    { label: "vault", color: "var(--color-accent-blue)", desc: "SQLite — text only" },
+    { label: "capture", color: "var(--color-charcoal)", desc: "all displays sampled", badge: "4s" },
+    { label: "dedup", color: "var(--color-mute)", desc: "pHash diff — 92% dropped", badge: "fast" },
+    { label: "ocr", color: "var(--color-accent-green)", desc: "Apple Vision in-memory", badge: "on-device" },
+    { label: "extract", color: "var(--color-accent-orange)", desc: "Gemini → structured JSON", badge: "cloud" },
+    { label: "vault", color: "var(--color-accent-blue)", desc: "SQLite — text only, no pixels", badge: "local" },
+  ];
+  const proposed = [
+    { proj: "Recall v2", title: "Spec the token refresh endpoint" },
+    { proj: "Ontracker", title: "Fix playwright selector on results page" },
+    { proj: "Recall v2", title: "Add export to markdown command" },
   ];
   return (
-    <div className="pointer-events-none select-none">
-      <div className="flex flex-col gap-0 overflow-hidden rounded-lg border border-[var(--color-hairline-strong)] bg-[var(--color-surface-deep)]">
+    <div className="pointer-events-none select-none flex flex-col gap-3 h-full">
+      {/* live indicator */}
+      <div className="flex items-center gap-2">
+        <span className="status-dot animate-pulse-dot" />
+        <span className="font-mono text-[11px] text-[var(--color-charcoal)]">daemon running</span>
+        <span className="ml-auto font-mono text-[10px] text-[var(--color-stone)]">pid 3841</span>
+      </div>
+      {/* pipeline table */}
+      <div className="overflow-hidden rounded-lg border border-[var(--color-hairline-strong)] bg-[var(--color-surface-deep)]">
         {steps.map((s, i) => (
-          <div key={s.label} className={cn("flex items-center gap-3 px-4 py-2.5", i > 0 && "border-t border-[var(--color-hairline)]")}>
+          <div
+            key={s.label}
+            className={cn("flex items-center gap-3 px-4 py-2.5", i > 0 && "border-t border-[var(--color-hairline)]")}
+          >
             <span className="font-mono text-[12px] w-14 shrink-0" style={{ color: s.color }}>{s.label}</span>
-            <span className="text-[11px] text-[var(--color-stone)]">{s.desc}</span>
+            <span className="flex-1 truncate text-[11px] text-[var(--color-stone)]">{s.desc}</span>
+            <span className="shrink-0 rounded-full border border-[var(--color-hairline)] px-1.5 py-0.5 font-mono text-[9px] text-[var(--color-mute)]">{s.badge}</span>
           </div>
         ))}
       </div>
-      <div className="mt-3 flex gap-2 flex-wrap">
-        {["24 frames/min", "~0.4% CPU", "0 files written"].map((stat) => (
-          <span key={stat} className="pill text-[11px]">{stat}</span>
+      {/* stat pills */}
+      <div className="flex gap-2">
+        {["24 frames/min", "~0.4% CPU", "0 files written"].map((s) => (
+          <span key={s} className="pill text-[10px]">{s}</span>
+        ))}
+      </div>
+      {/* recently proposed — fills remaining height */}
+      <div className="flex flex-col gap-1.5 flex-1">
+        <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--color-mute)] mb-0.5">
+          Recently proposed
+        </p>
+        {proposed.map((t) => (
+          <div
+            key={t.title}
+            className="flex items-start gap-2 rounded-md border border-[var(--color-hairline-strong)] bg-[var(--color-canvas)] px-3 py-2"
+          >
+            <span className="mt-[3px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent-orange)] opacity-70" />
+            <div className="min-w-0">
+              <p className="truncate text-[11px] text-[var(--color-body)]">{t.title}</p>
+              <p className="text-[10px] text-[var(--color-mute)]">{t.proj}</p>
+            </div>
+          </div>
         ))}
       </div>
     </div>
   );
 }
 
-/* ── Bento card shell — fixed height, snap-scroll friendly ──────────── */
+/* ── Bento card shell — height driven by grid row, no overflow ───────── */
 function BentoCard({
   className,
   icon: Icon,
@@ -206,38 +265,38 @@ function BentoCard({
       variants={fadeUp}
       initial="hidden"
       whileInView="show"
-      viewport={{ once: true, margin: "-40px" }}
+      viewport={{ once: true, margin: "-60px" }}
       transition={{ delay }}
       className={cn(
-        "group relative flex h-[420px] shrink-0 flex-col overflow-hidden card",
-        "transition-colors hover:border-[rgba(255,255,255,0.22)]",
+        "group relative flex flex-col overflow-hidden",
+        "rounded-xl border border-[var(--color-hairline-strong)] bg-[var(--color-surface-card)]",
+        "transition-[background-color,border-color] duration-200 hover:bg-[#0e0e12] hover:border-[rgba(255,255,255,0.2)]",
         className
       )}
     >
       {accent && (
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-36 opacity-40"
-          style={{ background: `radial-gradient(ellipse 80% 80% at 50% -10%, ${accent}, transparent)` }}
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 opacity-30"
+          style={{ background: `radial-gradient(ellipse 90% 90% at 50% -20%, ${accent}, transparent)` }}
         />
       )}
-      {/* Header — truncation applied to prevent text pushing layout */}
-      <div className="relative z-10 shrink-0 px-5 pt-5 pb-3">
-        <Icon className="h-4 w-4 text-[var(--color-ink)] mb-3.5 opacity-80" />
-        <h3 className="truncate text-[15px] font-medium tracking-[-0.01em] text-[var(--color-ink)] mb-1">
+      {/* Header */}
+      <div className="relative z-10 shrink-0 px-5 pt-5 pb-2">
+        <Icon className="h-[15px] w-[15px] text-[var(--color-ink)] mb-3 opacity-70" />
+        <h3 className="truncate text-[14px] font-medium tracking-[-0.01em] text-[var(--color-ink)] mb-1">
           {title}
         </h3>
-        <p className="line-clamp-2 text-[12px] leading-[1.5] text-[var(--color-charcoal)]">
+        <p className="line-clamp-2 text-[11px] leading-[1.45] text-[var(--color-charcoal)]">
           {description}
         </p>
       </div>
-      {/* Fade bridge header → mini */}
-      <div className="pointer-events-none h-4 shrink-0 bg-gradient-to-b from-transparent to-[var(--color-surface-card)]" />
-      {/* Mini component zone — clipped, faded at bottom */}
-      <div className="relative min-h-0 flex-1 overflow-hidden px-4 pb-2">
+      {/* Gradient bridge */}
+      <div className="pointer-events-none h-3 shrink-0 bg-gradient-to-b from-transparent to-[var(--color-surface-card)] group-hover:to-[#0e0e12] transition-colors" />
+      {/* Mini zone — fills remaining height, bottom-faded */}
+      <div className="relative min-h-0 flex-1 overflow-hidden px-4 pb-3">
         {mini}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[var(--color-surface-card)] to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[var(--color-surface-card)] to-transparent group-hover:from-[#0e0e12] transition-colors" />
       </div>
-      <div className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity animate-shimmer" />
     </motion.div>
   );
 }
@@ -506,56 +565,69 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* 3-col × 3-row box: Capture(2×2) | Inbox | Board | OCR | Memory | Chat */}
-          <div className="grid grid-cols-1 md:grid-cols-3 md:grid-rows-3 gap-3">
-            <BentoCard
-              className="md:col-span-2 md:row-span-2"
-              icon={Eye}
-              title="Screen capture pipeline"
-              description="Samples every display, deduplicates with perceptual hashes, OCRs in memory, then extracts structured tasks via Gemini."
-              mini={<MiniCapture />}
-              delay={0.04}
-              accent="rgba(255,89,0,0.18)"
-            />
-            <BentoCard
-              icon={Inbox}
-              title="Smart inbox"
-              description="AI-proposed tasks surface here. Approve or dismiss in bulk."
-              mini={<MiniInbox />}
-              delay={0.08}
-              accent="rgba(17,255,153,0.12)"
-            />
-            <BentoCard
-              icon={LayoutGrid}
-              title="Kanban board"
-              description="Linear-style project board with status columns and focus pins."
-              mini={<MiniBoard />}
-              delay={0.12}
-              accent="rgba(0,117,255,0.14)"
-            />
-            <BentoCard
-              icon={ScanText}
-              title="Local OCR"
-              description="Apple Vision on-device. Pixels never leave your Mac."
-              mini={<MiniOCR />}
-              delay={0.16}
-            />
-            <BentoCard
-              icon={Brain}
-              title="Memory engine"
-              description="Gemini builds a living profile — facts, patterns, context."
-              mini={<MiniMemory />}
-              delay={0.20}
-              accent="rgba(255,197,61,0.10)"
-            />
-            <BentoCard
-              icon={Zap}
-              title="Gemini assistant"
-              description="Chat with your vault directly. Bring your own API key."
-              mini={<MiniChat />}
-              delay={0.24}
-              accent="rgba(0,117,255,0.12)"
-            />
+          {/*
+            Bento box — one outer border, 1px hairline dividers between cells.
+            grid-template-rows: row1=250px row2=250px row3=270px
+            Capture spans rows 1–2 (501px tall including the 1px gap).
+          */}
+          <div
+            className="grid grid-cols-3 gap-4"
+            style={{ gridTemplateRows: "250px 250px 270px" }}
+          >
+              {/* ① Capture — 2 cols × 2 rows */}
+              <BentoCard
+                className="col-span-2 row-span-2"
+                icon={Eye}
+                title="Screen capture pipeline"
+                description="Samples every display, deduplicates with perceptual hashes, OCRs in memory, proposes structured tasks via Gemini."
+                mini={<MiniCapture />}
+                delay={0.04}
+                accent="rgba(255,89,0,0.20)"
+              />
+              {/* ② Inbox — 1 col × 1 row */}
+              <BentoCard
+                icon={Inbox}
+                title="Smart inbox"
+                description="AI-proposed tasks surface here. Approve or dismiss in bulk."
+                mini={<MiniInbox />}
+                delay={0.08}
+                accent="rgba(17,255,153,0.12)"
+              />
+              {/* ③ Board — 1 col × 1 row */}
+              <BentoCard
+                icon={LayoutGrid}
+                title="Kanban board"
+                description="Linear-style board with status columns and focus pins."
+                mini={<MiniBoard />}
+                delay={0.12}
+                accent="rgba(0,117,255,0.14)"
+              />
+              {/* ④ OCR — 1 col × 1 row */}
+              <BentoCard
+                icon={ScanText}
+                title="Local OCR"
+                description="Apple Vision on-device. Pixels never leave your Mac."
+                mini={<MiniOCR />}
+                delay={0.16}
+              />
+              {/* ⑤ Memory — 1 col × 1 row */}
+              <BentoCard
+                icon={Brain}
+                title="Memory engine"
+                description="Gemini builds a living profile — facts, patterns, context."
+                mini={<MiniMemory />}
+                delay={0.20}
+                accent="rgba(255,197,61,0.10)"
+              />
+              {/* ⑥ Chat — 1 col × 1 row */}
+              <BentoCard
+                icon={Zap}
+                title="Gemini assistant"
+                description="Chat with your vault directly. Bring your own API key."
+                mini={<MiniChat />}
+                delay={0.24}
+                accent="rgba(0,117,255,0.12)"
+              />
           </div>
         </div>
       </section>

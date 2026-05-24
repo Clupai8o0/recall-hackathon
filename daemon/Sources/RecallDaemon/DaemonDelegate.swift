@@ -8,6 +8,8 @@ import SwiftData
 
 @MainActor
 final class DaemonDelegate: NSObject, NSApplicationDelegate {
+    private var statusItem: StatusItemController?
+    private var statusMenu: StatusMenu?
     private var coordinator: CaptureCoordinator?
     private var pipeline: Pipeline?
     private var database: Database?
@@ -18,6 +20,7 @@ final class DaemonDelegate: NSObject, NSApplicationDelegate {
     private var recallStore: RecallStore?
     private var apiToken: String?
     private var settingsCancellables = Set<AnyCancellable>()
+    private var hasShownScreenCaptureAlert = false
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         false
@@ -40,7 +43,18 @@ final class DaemonDelegate: NSObject, NSApplicationDelegate {
         }
 
         let coordinator = CaptureCoordinator()
+        let statusItem = StatusItemController()
+        let statusMenu = StatusMenu(
+            coordinator: coordinator,
+            vaultURL: locator.notesDirectory,
+            openWeb: { [weak self] in self?.openWebTracker() },
+            copyAPIToken: { [weak self] in self?.copyAPITokenToClipboard() }
+        )
+
         self.coordinator = coordinator
+        self.statusItem = statusItem
+        self.statusMenu = statusMenu
+        statusItem.menu = statusMenu.menu
 
         do {
             let database = try Database(url: locator.indexDatabaseURL)
@@ -129,9 +143,51 @@ final class DaemonDelegate: NSObject, NSApplicationDelegate {
             }
         } catch {
             NSLog("Recall daemon failed to start: %@", "\(error)")
+            statusItem.set(state: .error)
         }
 
+        coordinator.onStateChange = { [weak statusItem, weak statusMenu] state in
+            statusItem?.set(state: Self.iconState(for: state))
+            statusMenu?.refreshPauseTitle()
+        }
+        statusItem.set(state: Self.iconState(for: coordinator.state))
+
         evaluatePermissions()
+    }
+
+    @MainActor
+    private func openWebTracker() {
+        let urlString = ProcessInfo.processInfo.environment["RECALL_WEB_URL"]
+            ?? StatusMenu.defaultWebURL
+        guard let url = URL(string: urlString) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
+    @MainActor
+    private func copyAPITokenToClipboard() {
+        guard let token = apiToken else {
+            let alert = NSAlert()
+            alert.messageText = "No API token"
+            alert.informativeText = "The daemon hasn't finished starting yet. Try again in a moment."
+            alert.runModal()
+            return
+        }
+        let pb = NSPasteboard.general
+        pb.clearContents()
+        pb.setString(token, forType: .string)
+        let alert = NSAlert()
+        alert.messageText = "API token copied"
+        alert.informativeText = "Paste it into the web tracker connect screen."
+        alert.runModal()
+    }
+
+    private static func iconState(for state: CaptureCoordinator.State) -> StatusItemController.State {
+        switch state {
+        case .capturing: return .capturing
+        case .paused: return .paused
+        case .stopped: return .idle
+        case .error: return .error
+        }
     }
 
     func applicationDidBecomeActive(_ note: Notification) {
@@ -180,16 +236,28 @@ final class DaemonDelegate: NSObject, NSApplicationDelegate {
         case .granted:
             coordinator?.start()
         case .denied:
-            // Terminal/Cursor permission does not cover this binary — request
-            // Screen Recording for RecallDaemon specifically.
+            statusItem?.set(state: .error)
             _ = PermissionsCheck.requestScreenCapture()
             if PermissionsCheck.screenCapture() == .granted {
                 coordinator?.start()
             } else {
                 NSLog("Recall: Screen Recording permission required for RecallDaemon (not Terminal).")
                 NSLog("Recall: Open Settings and enable RecallDaemon, or run: swift run recallctl ocr")
-                if let url = PermissionsCheck.screenCaptureSettingsURL as URL? {
-                    NSWorkspace.shared.open(url)
+                if !hasShownScreenCaptureAlert {
+                    hasShownScreenCaptureAlert = true
+                    let alert = NSAlert()
+                    alert.messageText = "Screen Recording permission required"
+                    alert.informativeText = """
+                        Recall needs Screen Recording to observe your screen and propose tasks.
+
+                        Open System Settings → Privacy & Security → Screen Recording and enable RecallDaemon.
+                        """
+                    alert.addButton(withTitle: "Open Settings")
+                    alert.addButton(withTitle: "Later")
+                    if alert.runModal() == .alertFirstButtonReturn,
+                       let url = PermissionsCheck.screenCaptureSettingsURL as URL? {
+                        NSWorkspace.shared.open(url)
+                    }
                 }
             }
         }

@@ -2,7 +2,7 @@
 
 Local-first ambient task intelligence — migrated from [recall-app](https://github.com/Clupai8o0/recall-app).
 
-- **Mac daemon** — headless API + screen capture + OCR (no macOS UI)
+- **Mac daemon** — menu bar app + local API + screen capture + OCR (no Dock icon)
 - **Web tracker** — Next.js app with [Resend design system](https://getdesign.md/resend/design-md)
 - **Gemini only** — cloud AI via `GEMINI_API_KEY` (no Ollama)
 
@@ -25,7 +25,7 @@ npm install          # first time only (web deps)
 ./dev                # or: make dev  |  npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) for the landing page, or [/app](http://localhost:3000/app) for the tracker. Copy the API token printed by the daemon and paste it on the connect screen.
+Open [http://localhost:3000](http://localhost:3000) for the landing page, or [/app](http://localhost:3000/app) for the tracker. Copy the API token from the daemon output or use **Recall → Copy API Token** in the menu bar.
 
 Optional: set `GEMINI_API_KEY` before starting for cloud extraction.
 

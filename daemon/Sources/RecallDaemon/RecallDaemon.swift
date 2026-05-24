@@ -4,10 +4,15 @@ import RecallCore
 
 @main
 enum RecallDaemonMain {
+    /// Strong reference — `NSApplication.delegate` is weak.
+    private static var delegate: DaemonDelegate?
+
     static func main() {
         SingleInstance.claim()
         let app = NSApplication.shared
-        app.delegate = DaemonDelegate()
+        let daemonDelegate = DaemonDelegate()
+        delegate = daemonDelegate
+        app.delegate = daemonDelegate
         app.setActivationPolicy(.accessory)
         app.run()
     }
