@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+.next/
+out/
+dist/
+
+# Swift
+.build/
+*.xcodeproj
+*.xcworkspace
+Package.resolved
+
+# Environment
+.env
+.env.local
+.env*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Logs
+*.log
+npm-debug.log*
+
+# Release
+release/

@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Recall default instructions. Copied to
+# ~/Library/Application Support/Recall/instructions.yaml on first launch.
+# Edit at will — the daemon hot-reloads on save (Phase 2 RE2).
+#
+# Reference: INSTRUCTIONS.md.
+version: 1
+
+capture:
+  # How often to take a screenshot (seconds). Minimum effective value: 1.
+  interval_seconds: 10
+
+# Hard exclusions. Anything matched here never enters the pipeline.
+exclusions:
+  apps:
+    - bundle_id_glob: "com.1password.*"
+    - bundle_id: "com.lastpass.LastPass"
+    - bundle_id: "com.bitwarden.desktop"
+    - bundle_id: "com.apple.keychainaccess"
+  windows:
+    - title_regex: "(?i)(password|secret key|incognito|private browsing)"
+
+# Soft scoring. First matching rule wins; `when: always` is the catch-all.
+significance:
+  rules:
+    - name: code
+      when:
+        any:
+          - app.bundle_id_glob: "com.microsoft.VSCode*"
+          - app.bundle_id: "com.apple.dt.Xcode"
+          - app.bundle_id_glob: "com.jetbrains.*"
+          - app.bundle_id: "com.googlecode.iterm2"
+          - app.bundle_id: "dev.warp.Warp"
+      score: 0.8
+
+    - name: meetings
+      when:
+        any:
+          - app.bundle_id: "us.zoom.xos"
+          - app.bundle_id: "com.microsoft.teams2"
+      score: 0.9
+
+    - name: writing
+      when:
+        any:
+          - app.bundle_id: "com.apple.Notes"
+          - app.bundle_id: "md.obsidian"
+          - app.bundle_id: "notion.id"
+          - app.bundle_id: "com.apple.iWork.Pages"
+      score: 0.6
+
+    - name: default
+      when: always
+      score: 0.2
+
+# Score → action ladder. note_only is the default; note_with_raw is opt-in.
+retention:
+  - if: "score >= 0.3"
+    action: note_only
+  - else:
+    action: discard
+# raw_max_age applies once a rule opts into note_with_raw retention (Phase 2 RT2).
+retention_raw_max_age: 7d
+
+extraction:
+  default: heuristic
+
+voice_notes:
+  hotkey: "opt+shift+v"
+  max_duration_sec: 600
+  keep_audio: false
+  whisper:
+    model: base.en
+
+api:
+  enabled: true
+  bind: 127.0.0.1
+  port: 7878
+  rate_limit_rps: 100
+
+# LLM rules are off by default — Phase 5 turns this on if Ollama is running.
+llm:
+  enabled: false
