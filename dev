@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Run RecallDaemon + Next.js web UI together. Ctrl-C stops both.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+if [[ ! -d "$ROOT/apps/web/node_modules" ]]; then
+  echo "→ Installing web dependencies..."
+  (cd "$ROOT/apps/web" && npm install)
+fi
+
+echo ""
+echo "  Recall — starting both services"
+echo "  ─────────────────────────────────"
+echo "  Daemon API   http://127.0.0.1:7878"
+echo "  Web UI       http://localhost:3000"
+echo "  Tracker      http://localhost:3000/app"
+echo "  ─────────────────────────────────"
+echo "  Copy the API token from the daemon output above."
+echo "  Press Ctrl-C to stop both."
+echo ""
+
+cleanup() {
+  trap - INT TERM
+  kill 0 2>/dev/null || true
+}
+trap cleanup INT TERM
+
+(cd "$ROOT/daemon" && swift run RecallDaemon) &
+(cd "$ROOT/apps/web" && npm run dev) &
+wait

@@ -180,7 +180,18 @@ final class DaemonDelegate: NSObject, NSApplicationDelegate {
         case .granted:
             coordinator?.start()
         case .denied:
-            NSLog("Recall: Screen Recording permission required. Grant in System Settings > Privacy.")
+            // Terminal/Cursor permission does not cover this binary — request
+            // Screen Recording for RecallDaemon specifically.
+            _ = PermissionsCheck.requestScreenCapture()
+            if PermissionsCheck.screenCapture() == .granted {
+                coordinator?.start()
+            } else {
+                NSLog("Recall: Screen Recording permission required for RecallDaemon (not Terminal).")
+                NSLog("Recall: Open Settings and enable RecallDaemon, or run: swift run recallctl ocr")
+                if let url = PermissionsCheck.screenCaptureSettingsURL as URL? {
+                    NSWorkspace.shared.open(url)
+                }
+            }
         }
     }
 }

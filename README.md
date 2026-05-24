@@ -18,25 +18,23 @@ recall-hackathon/
 
 ## Quick start
 
-### 1. Mac daemon
+From the repo root, one command starts both the Mac daemon and web UI:
 
 ```bash
-cd daemon
-export GEMINI_API_KEY=your_key_here
-swift run RecallDaemon
+npm install          # first time only (web deps)
+./dev                # or: make dev  |  npm run dev
 ```
 
-Copy the API token printed to the console.
+Open [http://localhost:3000](http://localhost:3000) for the landing page, or [/app](http://localhost:3000/app) for the tracker. Copy the API token printed by the daemon and paste it on the connect screen.
 
-### 2. Web UI
+Optional: set `GEMINI_API_KEY` before starting for cloud extraction.
+
+### Run separately
 
 ```bash
-cd apps/web
-npm install
-npm run dev
+make daemon   # Mac API + capture only
+make web      # Next.js UI only
 ```
-
-Open [http://localhost:3000](http://localhost:3000) for the landing page, or [/app](http://localhost:3000/app) for the tracker. Paste your API token to connect.
 
 ## CLI
 

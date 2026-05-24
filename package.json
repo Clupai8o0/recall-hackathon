@@ -1,0 +1,8 @@
+{
+  "name": "recall-hackathon",
+  "private": true,
+  "scripts": {
+    "dev": "./dev",
+    "install:web": "cd apps/web && npm install"
+  }
+}

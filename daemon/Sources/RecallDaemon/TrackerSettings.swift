@@ -46,7 +46,7 @@ final class TrackerSettings: ObservableObject {
         self.showCompletedInCounts = Self.defaults.object(forKey: Self.keyShowCompleted) as? Bool ?? true
         self.confirmTaskDeletion = Self.defaults.object(forKey: Self.keyConfirmDelete) as? Bool ?? false
         self.cloudModel = Self.defaults.string(forKey: Self.keyCloudModel) ?? "gemini-2.5-flash-lite"
-        self.cloudKeyPresent = resolveCloudKey() != nil
+        self.cloudKeyPresent = Self.hasCloudKey()
     }
 
     func cloudKey() -> String? {
@@ -73,7 +73,15 @@ final class TrackerSettings: ObservableObject {
     }
 
     private func resolveCloudKey() -> String? {
-        if let key = try? Self.cloudKeyStore.get(), !key.isEmpty { return key }
+        Self.hasCloudKeyValue()
+    }
+
+    private static func hasCloudKey() -> Bool {
+        hasCloudKeyValue() != nil
+    }
+
+    private static func hasCloudKeyValue() -> String? {
+        if let key = try? cloudKeyStore.get(), !key.isEmpty { return key }
         if let env = ProcessInfo.processInfo.environment["GEMINI_API_KEY"], !env.isEmpty { return env }
         if let env = ProcessInfo.processInfo.environment["GOOGLE_API_KEY"], !env.isEmpty { return env }
         return nil

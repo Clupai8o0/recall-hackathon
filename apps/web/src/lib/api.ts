@@ -65,6 +65,15 @@ export const Projects = {
   list: () => api<Project[]>("/tracker/projects"),
   create: (body: Partial<Project>) =>
     api<Project>("/tracker/projects", { method: "POST", body }),
+  update: (id: string, body: Partial<Project> & { archived?: boolean }) =>
+    api<Project>(`/tracker/projects/${id}`, { method: "PATCH", body }),
+  remove: (id: string) =>
+    api<void>(`/tracker/projects/${id}`, { method: "DELETE" }),
+  move: (id: string, index: number) =>
+    api<Project[]>(`/tracker/projects/${id}/move`, {
+      method: "POST",
+      body: { index },
+    }),
 };
 
 export const Tasks = {
@@ -79,8 +88,10 @@ export const Tasks = {
     api<Task>("/tracker/tasks", { method: "POST", body }),
   update: (id: string, body: Partial<Task>) =>
     api<Task>(`/tracker/tasks/${id}`, { method: "PATCH", body }),
-  approve: (id: string) =>
-    api<Task>(`/tracker/tasks/${id}/approve`, { method: "POST" }),
+  remove: (id: string) =>
+    api<void>(`/tracker/tasks/${id}`, { method: "DELETE" }),
+  approve: (id: string, body: Record<string, unknown> = {}) =>
+    api<Task>(`/tracker/tasks/${id}/approve`, { method: "POST", body }),
   dismiss: (id: string) =>
     api<Task>(`/tracker/tasks/${id}/dismiss`, { method: "POST" }),
   setFocus: (id: string, focused: boolean) =>
@@ -88,16 +99,41 @@ export const Tasks = {
       method: "POST",
       body: { focused },
     }),
+  bulkApprove: (taskIDs: string[], body: Record<string, unknown> = {}) =>
+    api<void>("/tracker/tasks/bulk-approve", {
+      method: "POST",
+      body: { taskIDs, ...body },
+    }),
+  bulkDismiss: (taskIDs: string[]) =>
+    api<void>("/tracker/tasks/bulk-dismiss", {
+      method: "POST",
+      body: { taskIDs },
+    }),
 };
 
 export const Labels = {
   list: () => api<Label[]>("/tracker/labels"),
+  create: (body: Partial<Label>) =>
+    api<Label>("/tracker/labels", { method: "POST", body }),
+  update: (id: string, body: Partial<Label>) =>
+    api<Label>(`/tracker/labels/${id}`, { method: "PATCH", body }),
+  remove: (id: string) =>
+    api<void>(`/tracker/labels/${id}`, { method: "DELETE" }),
+};
+
+export const Settings = {
+  get: () => api<DaemonSettings>("/tracker/settings"),
+  update: (body: Partial<UpdateDaemonSettings>) =>
+    api<DaemonSettings>("/tracker/settings", { method: "PATCH", body }),
 };
 
 export const Memory = {
-  getProfile: () => api<{ markdown: string }>("/memory/profile"),
+  getProfile: () => api<{ markdown: string; generatedAt?: string; factCount?: number }>("/memory/profile"),
   getFacts: () => api<{ facts: MemoryFact[] }>("/memory/facts"),
-  rebuild: () => api<void>("/memory/rebuild", { method: "POST" }),
+  getContext: () => api<{ text: string }>("/memory/context"),
+  setContext: (text: string) =>
+    api<void>("/memory/context", { method: "PUT", body: { text } }),
+  rebuild: () => api<MemoryRebuildResult>("/memory/rebuild", { method: "POST" }),
 };
 
 export type Project = {
@@ -134,4 +170,28 @@ export type MemoryFact = {
   id: string;
   category: string;
   text: string;
+  hitCount?: number;
+  lastSeenAt?: string;
+};
+
+export type DaemonSettings = {
+  extractorPreset: string;
+  extractorModelName: string;
+  chatModel: string;
+  cloudCaptureEnabled: boolean;
+  cloudModel: string;
+  cloudKeyPresent: boolean;
+};
+
+export type UpdateDaemonSettings = {
+  extractorPreset?: string;
+  chatModel?: string;
+  cloudCaptureEnabled?: boolean;
+  cloudModel?: string;
+  cloudApiKey?: string;
+};
+
+export type MemoryRebuildResult = {
+  factsExtracted?: number;
+  profileUpdated?: boolean;
 };

@@ -577,10 +577,10 @@ final class RecallStoreTrackerService: TrackerService {
         await MainActor.run {
             let s = TrackerSettings.shared
             return DaemonSettingsDTO(
-                extractorPreset: s.extractorPreset.rawValue,
-                extractorModelName: s.extractorPreset.modelName,
-                chatModel: s.chatModel,
-                cloudCaptureEnabled: s.cloudCaptureEnabled,
+                extractorPreset: "gemini",
+                extractorModelName: s.cloudModel,
+                chatModel: s.cloudModel,
+                cloudCaptureEnabled: s.cloudKeyPresent,
                 cloudModel: s.cloudModel,
                 cloudKeyPresent: s.cloudKeyPresent
             )
@@ -590,19 +590,9 @@ final class RecallStoreTrackerService: TrackerService {
     func updateSettings(_ req: UpdateDaemonSettingsRequest) async throws -> DaemonSettingsDTO {
         await MainActor.run {
             let s = TrackerSettings.shared
-            if let raw = req.extractorPreset, let preset = ExtractorPreset(rawValue: raw) {
-                s.extractorPreset = preset
-            }
-            if let model = req.chatModel {
-                s.chatModel = model
-            }
-            if let enabled = req.cloudCaptureEnabled {
-                s.cloudCaptureEnabled = enabled
-            }
             if let cloudModel = req.cloudModel {
                 s.cloudModel = cloudModel
             }
-            // Write-only key: non-empty stores, empty clears.
             if let key = req.cloudApiKey {
                 if key.trimmingCharacters(in: .whitespaces).isEmpty {
                     s.clearCloudKey()
@@ -611,10 +601,10 @@ final class RecallStoreTrackerService: TrackerService {
                 }
             }
             return DaemonSettingsDTO(
-                extractorPreset: s.extractorPreset.rawValue,
-                extractorModelName: s.extractorPreset.modelName,
-                chatModel: s.chatModel,
-                cloudCaptureEnabled: s.cloudCaptureEnabled,
+                extractorPreset: "gemini",
+                extractorModelName: s.cloudModel,
+                chatModel: s.cloudModel,
+                cloudCaptureEnabled: s.cloudKeyPresent,
                 cloudModel: s.cloudModel,
                 cloudKeyPresent: s.cloudKeyPresent
             )

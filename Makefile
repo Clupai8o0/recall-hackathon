@@ -15,11 +15,8 @@ daemon: ## Run the headless Mac daemon.
 web: ## Run the Next.js web UI.
 	cd apps/web && npm run dev
 
-dev: ## Run daemon + web together.
-	@trap 'kill 0' SIGINT; \
-	  cd daemon && $(SWIFT) run RecallDaemon & \
-	  cd apps/web && npm run dev & \
-	  wait
+dev: ## Run daemon + web together (Ctrl-C stops both).
+	@./dev
 
 install: ## Install web dependencies.
 	cd apps/web && npm install
